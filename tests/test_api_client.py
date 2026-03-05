@@ -137,6 +137,20 @@ class TestGetAtoDashboard:
         assert ato.leak_detected is False
 
 
+class TestBaseUrl:
+    async def test_uses_correct_base_url(self, client, mock_session):
+        client._access_token = "token"
+        mock_response = AsyncMock()
+        mock_response.status = 200
+        mock_response.json = AsyncMock(return_value=[])
+        mock_session.get = AsyncMock(return_value=mock_response)
+
+        await client._request("GET", "/aquarium")
+
+        call_args = mock_session.get.call_args
+        assert "cloud.thereefbeat.com" in str(call_args)
+
+
 class TestGetShortcuts:
     async def test_returns_shortcuts(self, client, mock_session):
         client._access_token = "token"

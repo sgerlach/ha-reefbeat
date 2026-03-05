@@ -6,6 +6,12 @@ from typing import Any
 
 from aiohttp import ClientSession, ClientResponseError
 
+from custom_components.reefbeat.const import (
+    API_BASE_URL,
+    OAUTH_CLIENT_ID,
+    OAUTH_CLIENT_SECRET,
+)
+
 
 class ReefBeatError(Exception):
     """Base exception for ReefBeat API errors."""
@@ -17,13 +23,6 @@ class ReefBeatAuthError(ReefBeatError):
 
 class ReefBeatConnectionError(ReefBeatError):
     """Could not connect to ReefBeat API."""
-
-
-# Client credentials from the ReefBeat app (shared/public OAuth client)
-_CLIENT_ID = "reefbeat-app"
-_CLIENT_SECRET = "reefbeat-app-secret"
-
-_BASE_URL = "https://cloud.reef-beat.com"
 
 
 class ReefBeatApiClient:
@@ -44,12 +43,12 @@ class ReefBeatApiClient:
         from custom_components.reefbeat.api.models import TokenPair
 
         credentials = base64.b64encode(
-            f"{_CLIENT_ID}:{_CLIENT_SECRET}".encode()
+            f"{OAUTH_CLIENT_ID}:{OAUTH_CLIENT_SECRET}".encode()
         ).decode()
 
         try:
             response = await self._session.post(
-                f"{_BASE_URL}/oauth/token",
+                f"{API_BASE_URL}/oauth/token",
                 headers={
                     "Authorization": f"Basic {credentials}",
                     "Content-Type": "application/x-www-form-urlencoded",
@@ -83,12 +82,12 @@ class ReefBeatApiClient:
         from custom_components.reefbeat.api.models import TokenPair
 
         credentials = base64.b64encode(
-            f"{_CLIENT_ID}:{_CLIENT_SECRET}".encode()
+            f"{OAUTH_CLIENT_ID}:{OAUTH_CLIENT_SECRET}".encode()
         ).decode()
 
         try:
             response = await self._session.post(
-                f"{_BASE_URL}/oauth/token",
+                f"{API_BASE_URL}/oauth/token",
                 headers={
                     "Authorization": f"Basic {credentials}",
                     "Content-Type": "application/x-www-form-urlencoded",
@@ -121,7 +120,7 @@ class ReefBeatApiClient:
 
         try:
             response = await getattr(self._session, method.lower())(
-                f"{_BASE_URL}{path}",
+                f"{API_BASE_URL}{path}",
                 headers={"Authorization": f"Bearer {self._access_token}"},
             )
             if response.status == 401:

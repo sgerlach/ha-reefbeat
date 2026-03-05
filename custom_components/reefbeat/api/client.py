@@ -134,3 +134,66 @@ class ReefBeatApiClient:
             raise ReefBeatConnectionError(
                 f"API request failed: {err.status}"
             ) from err
+
+    async def get_aquariums(self) -> list["Aquarium"]:
+        """Get all aquariums for the authenticated user."""
+        from custom_components.reefbeat.api.models import Aquarium
+
+        data = await self._request("GET", "/aquarium")
+        return [Aquarium.from_api_response(a) for a in data]
+
+    async def get_devices(self) -> list["Device"]:
+        """Get all devices."""
+        from custom_components.reefbeat.api.models import Device
+
+        data = await self._request("GET", "/device")
+        return [Device.from_api_response(d) for d in data]
+
+    async def get_ato_dashboard(self, hwid: str) -> "AtoDashboard":
+        """Get ATO device dashboard."""
+        from custom_components.reefbeat.api.models import AtoDashboard
+
+        data = await self._request("GET", f"/reef-ato/{hwid}/dashboard")
+        return AtoDashboard.from_api_response(data)
+
+    async def get_light_dashboard(self, hwid: str) -> "LightDashboard":
+        """Get ReefLED device dashboard."""
+        from custom_components.reefbeat.api.models import LightDashboard
+
+        data = await self._request("GET", f"/device/{hwid}/command/dashboard")
+        return LightDashboard.from_api_response(data)
+
+    async def get_reef_run_dashboard(self, hwid: str) -> "ReefRunDashboard":
+        """Get ReefRun pump dashboard."""
+        from custom_components.reefbeat.api.models import ReefRunDashboard
+
+        data = await self._request("GET", f"/reef-run/{hwid}/dashboard")
+        return ReefRunDashboard.from_api_response(data)
+
+    async def get_reef_wave_status(self, hwid: str) -> "WaveStatus":
+        """Get ReefWave status."""
+        from custom_components.reefbeat.api.models import WaveStatus
+
+        data = await self._request("GET", f"/reef-wave/schedule/{hwid}")
+        return WaveStatus.from_api_response(data)
+
+    async def get_reef_mat_config(self, hwid: str) -> "ReefMatConfig":
+        """Get ReefMat configuration."""
+        from custom_components.reefbeat.api.models import ReefMatConfig
+
+        data = await self._request("GET", f"/reef-mat/{hwid}/configuration")
+        return ReefMatConfig.from_api_response(data)
+
+    async def get_reef_dose_dashboard(self, hwid: str) -> "ReefDoseDashboard":
+        """Get ReefDose dashboard."""
+        from custom_components.reefbeat.api.models import ReefDoseDashboard
+
+        data = await self._request("GET", f"/reef-dosing/{hwid}/dashboard")
+        return ReefDoseDashboard.from_api_response(data)
+
+    async def get_shortcuts(self, aquarium_uid: str) -> list["Shortcut"]:
+        """Get aquarium shortcuts (feed/maintenance/emergency)."""
+        from custom_components.reefbeat.api.models import Shortcut
+
+        data = await self._request("GET", f"/aquarium/{aquarium_uid}/shortcut")
+        return [Shortcut.from_api_response(s) for s in data]

@@ -82,3 +82,74 @@ class TestAuthenticatedRequest:
         call_kwargs = mock_session.get.call_args
         headers = call_kwargs.kwargs.get("headers", {})
         assert headers["Authorization"] == "Bearer my-token"
+
+
+class TestGetAquariums:
+    async def test_returns_aquarium_list(self, client, mock_session):
+        client._access_token = "token"
+        mock_response = AsyncMock()
+        mock_response.status = 200
+        mock_response.json = AsyncMock(return_value=[
+            {"uid": "aq-001", "name": "Reef Tank", "model": "Reefer 350"}
+        ])
+        mock_session.get = AsyncMock(return_value=mock_response)
+
+        aquariums = await client.get_aquariums()
+
+        assert len(aquariums) == 1
+        assert aquariums[0].uid == "aq-001"
+
+
+class TestGetDevices:
+    async def test_returns_device_list(self, client, mock_session):
+        client._access_token = "token"
+        mock_response = AsyncMock()
+        mock_response.status = 200
+        mock_response.json = AsyncMock(return_value=[
+            {"hw_id": "hw-001", "type": "RSATO", "name": "ATO", "aquarium_uid": "aq-001"}
+        ])
+        mock_session.get = AsyncMock(return_value=mock_response)
+
+        devices = await client.get_devices()
+
+        assert len(devices) == 1
+        assert devices[0].hwid == "hw-001"
+
+
+class TestGetAtoDashboard:
+    async def test_returns_ato_data(self, client, mock_session):
+        client._access_token = "token"
+        mock_response = AsyncMock()
+        mock_response.status = 200
+        mock_response.json = AsyncMock(return_value={
+            "ato_sensor": {"current_read": 26.2},
+            "water_level": 85,
+            "leak_sensor": {"leak_detected": False},
+            "pump": {"state": "idle"},
+            "daily_fill_count": 3,
+            "total_volume": 450.5,
+        })
+        mock_session.get = AsyncMock(return_value=mock_response)
+
+        ato = await client.get_ato_dashboard("hw-001")
+
+        assert ato.water_temp == 26.2
+        assert ato.leak_detected is False
+
+
+class TestGetShortcuts:
+    async def test_returns_shortcuts(self, client, mock_session):
+        client._access_token = "token"
+        mock_response = AsyncMock()
+        mock_response.status = 200
+        mock_response.json = AsyncMock(return_value=[
+            {"type": "feed", "active": False},
+            {"type": "maintenance", "active": False},
+            {"type": "emergency", "active": False},
+        ])
+        mock_session.get = AsyncMock(return_value=mock_response)
+
+        shortcuts = await client.get_shortcuts("aq-001")
+
+        assert len(shortcuts) == 3
+        assert shortcuts[0].shortcut_type.value == "feed"

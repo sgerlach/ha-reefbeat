@@ -1,0 +1,1 @@
+"""ReefBeat API client package."""

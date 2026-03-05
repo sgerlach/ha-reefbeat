@@ -1,0 +1,11 @@
+{
+  "domain": "reefbeat",
+  "name": "Red Sea ReefBeat",
+  "version": "0.1.0",
+  "documentation": "https://github.com/sgerlach/ha-reefbeat",
+  "issue_tracker": "https://github.com/sgerlach/ha-reefbeat/issues",
+  "codeowners": ["@sgerlach"],
+  "config_flow": true,
+  "iot_class": "cloud_polling",
+  "requirements": []
+}

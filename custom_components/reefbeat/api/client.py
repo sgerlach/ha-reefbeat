@@ -1,0 +1,136 @@
+"""ReefBeat cloud API client."""
+from __future__ import annotations
+
+import base64
+from typing import Any
+
+from aiohttp import ClientSession, ClientResponseError
+
+
+class ReefBeatError(Exception):
+    """Base exception for ReefBeat API errors."""
+
+
+class ReefBeatAuthError(ReefBeatError):
+    """Authentication failed."""
+
+
+class ReefBeatConnectionError(ReefBeatError):
+    """Could not connect to ReefBeat API."""
+
+
+# Client credentials from the ReefBeat app (shared/public OAuth client)
+_CLIENT_ID = "reefbeat-app"
+_CLIENT_SECRET = "reefbeat-app-secret"
+
+_BASE_URL = "https://cloud.reef-beat.com"
+
+
+class ReefBeatApiClient:
+    """Client for the ReefBeat cloud REST API."""
+
+    def __init__(self, session: ClientSession) -> None:
+        self._session = session
+        self._access_token: str | None = None
+        self._refresh_token_value: str | None = None
+
+    @property
+    def authenticated(self) -> bool:
+        """Return True if the client has a valid access token."""
+        return self._access_token is not None
+
+    async def authenticate(self, email: str, password: str) -> "TokenPair":
+        """Authenticate with email and password via OAuth2 password grant."""
+        from custom_components.reefbeat.api.models import TokenPair
+
+        credentials = base64.b64encode(
+            f"{_CLIENT_ID}:{_CLIENT_SECRET}".encode()
+        ).decode()
+
+        try:
+            response = await self._session.post(
+                f"{_BASE_URL}/oauth/token",
+                headers={
+                    "Authorization": f"Basic {credentials}",
+                    "Content-Type": "application/x-www-form-urlencoded",
+                },
+                data={
+                    "grant_type": "password",
+                    "username": email,
+                    "password": password,
+                },
+            )
+            if response.status == 401:
+                raise ReefBeatAuthError("Invalid email or password")
+            response.raise_for_status()
+            data = await response.json()
+        except ClientResponseError as err:
+            if err.status == 401:
+                raise ReefBeatAuthError(
+                    "Invalid email or password"
+                ) from err
+            raise ReefBeatConnectionError(
+                f"API request failed: {err.status}"
+            ) from err
+
+        token = TokenPair.from_api_response(data)
+        self._access_token = token.access_token
+        self._refresh_token_value = token.refresh_token
+        return token
+
+    async def refresh_token(self, refresh_token: str) -> "TokenPair":
+        """Refresh the access token."""
+        from custom_components.reefbeat.api.models import TokenPair
+
+        credentials = base64.b64encode(
+            f"{_CLIENT_ID}:{_CLIENT_SECRET}".encode()
+        ).decode()
+
+        try:
+            response = await self._session.post(
+                f"{_BASE_URL}/oauth/token",
+                headers={
+                    "Authorization": f"Basic {credentials}",
+                    "Content-Type": "application/x-www-form-urlencoded",
+                },
+                data={
+                    "grant_type": "refresh_token",
+                    "refresh_token": refresh_token,
+                },
+            )
+            if response.status == 401:
+                raise ReefBeatAuthError("Refresh token expired")
+            response.raise_for_status()
+            data = await response.json()
+        except ClientResponseError as err:
+            if err.status == 401:
+                raise ReefBeatAuthError("Refresh token expired") from err
+            raise ReefBeatConnectionError(
+                f"API request failed: {err.status}"
+            ) from err
+
+        token = TokenPair.from_api_response(data)
+        self._access_token = token.access_token
+        self._refresh_token_value = token.refresh_token
+        return token
+
+    async def _request(self, method: str, path: str) -> Any:
+        """Make an authenticated API request."""
+        if not self._access_token:
+            raise ReefBeatAuthError("Not authenticated")
+
+        try:
+            response = await getattr(self._session, method.lower())(
+                f"{_BASE_URL}{path}",
+                headers={"Authorization": f"Bearer {self._access_token}"},
+            )
+            if response.status == 401:
+                raise ReefBeatAuthError("Access token expired")
+            response.raise_for_status()
+            return await response.json()
+        except ClientResponseError as err:
+            if err.status == 401:
+                raise ReefBeatAuthError("Access token expired") from err
+            raise ReefBeatConnectionError(
+                f"API request failed: {err.status}"
+            ) from err

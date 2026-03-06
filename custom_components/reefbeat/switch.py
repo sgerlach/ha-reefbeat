@@ -54,7 +54,7 @@ class ReefBeatShortcutSwitch(CoordinatorEntity, SwitchEntity):
             identifiers={(DOMAIN, self._aquarium.uid)},
             name=self._aquarium.name,
             manufacturer="Red Sea",
-            model=self._aquarium.model,
+            model=self._aquarium.system_model,
         )
 
     @property

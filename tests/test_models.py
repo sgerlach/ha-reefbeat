@@ -33,11 +33,11 @@ class TestTokenPair:
 
 class TestAquarium:
     def test_from_api_response(self):
-        raw = {"uid": "aq-001", "name": "Reef Tank", "model": "Reefer 350"}
+        raw = {"uid": "aq-001", "name": "Reef Tank", "system_model": "Reefer 350"}
         aquarium = Aquarium.from_api_response(raw)
         assert aquarium.uid == "aq-001"
         assert aquarium.name == "Reef Tank"
-        assert aquarium.model == "Reefer 350"
+        assert aquarium.system_model == "Reefer 350"
 
 
 class TestDevice:

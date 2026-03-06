@@ -57,14 +57,14 @@ class Aquarium:
 
     uid: str
     name: str
-    model: str
+    system_model: str
 
     @classmethod
     def from_api_response(cls, data: dict) -> Aquarium:
         return cls(
             uid=data["uid"],
             name=data.get("name", ""),
-            model=data.get("model", ""),
+            system_model=data.get("system_model", ""),
         )
 
 

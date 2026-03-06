@@ -18,7 +18,7 @@ from custom_components.reefbeat.switch import (
 @pytest.fixture
 def aquarium():
     """Return a test aquarium."""
-    return Aquarium(uid="aq-001", name="My Reef", model="Reefer 350")
+    return Aquarium(uid="aq-001", name="My Reef", system_model="Reefer 350")
 
 
 @pytest.fixture

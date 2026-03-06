@@ -90,7 +90,7 @@ class TestGetAquariums:
         mock_response = AsyncMock()
         mock_response.status = 200
         mock_response.json = AsyncMock(return_value=[
-            {"uid": "aq-001", "name": "Reef Tank", "model": "Reefer 350"}
+            {"uid": "aq-001", "name": "Reef Tank", "system_model": "REEFER XL 300"}
         ])
         mock_session.get = AsyncMock(return_value=mock_response)
 

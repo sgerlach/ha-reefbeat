@@ -192,7 +192,28 @@ class TestReefDoseDashboard:
 
 class TestShortcut:
     def test_from_api_response(self):
-        raw = {"type": "feed", "active": True}
+        raw = {
+            "name": "Feed",
+            "code": "feeding_1",
+            "type": "feed",
+            "enabled": True,
+            "is_default": True,
+        }
         shortcut = Shortcut.from_api_response(raw)
         assert shortcut.shortcut_type == ShortcutType.FEED
-        assert shortcut.active is True
+        assert shortcut.enabled is True
+        assert shortcut.code == "feeding_1"
+        assert shortcut.name == "Feed"
+        assert shortcut.is_default is True
+
+    def test_from_api_response_disabled(self):
+        raw = {
+            "name": "Emergency",
+            "code": "emergency_1",
+            "type": "emergency",
+            "enabled": False,
+            "is_default": True,
+        }
+        shortcut = Shortcut.from_api_response(raw)
+        assert shortcut.enabled is False
+        assert shortcut.code == "emergency_1"

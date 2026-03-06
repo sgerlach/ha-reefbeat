@@ -118,7 +118,7 @@ class TestCriticalCoordinator:
             )
         )
         mock_client.get_shortcuts = AsyncMock(
-            return_value=[Shortcut(shortcut_type=ShortcutType.FEED, active=False)]
+            return_value=[Shortcut(shortcut_type=ShortcutType.FEED, enabled=False, code="feeding_1", name="Feed", is_default=True)]
         )
 
         coordinator = ReefBeatCriticalCoordinator(

@@ -63,7 +63,7 @@ class ReefBeatShortcutSwitch(CoordinatorEntity, SwitchEntity):
         shortcuts: list[Shortcut] = self.coordinator.data.get("shortcuts", [])
         for shortcut in shortcuts:
             if shortcut.shortcut_type == self._shortcut_type:
-                return shortcut.active
+                return shortcut.enabled
         return False
 
     async def async_turn_on(self, **kwargs: Any) -> None:

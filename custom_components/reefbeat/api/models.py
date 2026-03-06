@@ -257,11 +257,17 @@ class Shortcut:
     """Aquarium shortcut (feed/maintenance/emergency)."""
 
     shortcut_type: ShortcutType
-    active: bool
+    enabled: bool
+    code: str
+    name: str
+    is_default: bool
 
     @classmethod
     def from_api_response(cls, data: dict) -> Shortcut:
         return cls(
             shortcut_type=ShortcutType(data.get("type", "unknown")),
-            active=data.get("active", False),
+            enabled=data.get("enabled", False),
+            code=data.get("code", ""),
+            name=data.get("name", ""),
+            is_default=data.get("is_default", False),
         )

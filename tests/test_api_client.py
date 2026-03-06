@@ -157,9 +157,9 @@ class TestGetShortcuts:
         mock_response = AsyncMock()
         mock_response.status = 200
         mock_response.json = AsyncMock(return_value=[
-            {"type": "feed", "active": False},
-            {"type": "maintenance", "active": False},
-            {"type": "emergency", "active": False},
+            {"name": "Feed", "code": "feeding_1", "type": "feed", "enabled": False, "is_default": True},
+            {"name": "Maintenance", "code": "maintenance_1", "type": "maintenance", "enabled": False, "is_default": True},
+            {"name": "Emergency", "code": "emergency_1", "type": "emergency", "enabled": False, "is_default": True},
         ])
         mock_session.get = AsyncMock(return_value=mock_response)
 
@@ -167,3 +167,5 @@ class TestGetShortcuts:
 
         assert len(shortcuts) == 3
         assert shortcuts[0].shortcut_type.value == "feed"
+        assert shortcuts[0].code == "feeding_1"
+        assert shortcuts[0].enabled is False

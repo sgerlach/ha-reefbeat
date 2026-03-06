@@ -25,9 +25,9 @@ def aquarium():
 def shortcuts_all_off():
     """Return shortcuts with all inactive."""
     return [
-        Shortcut(shortcut_type=ShortcutType.FEED, active=False),
-        Shortcut(shortcut_type=ShortcutType.MAINTENANCE, active=False),
-        Shortcut(shortcut_type=ShortcutType.EMERGENCY, active=False),
+        Shortcut(shortcut_type=ShortcutType.FEED, enabled=False, code="feeding_1", name="Feed", is_default=True),
+        Shortcut(shortcut_type=ShortcutType.MAINTENANCE, enabled=False, code="maintenance_1", name="Maintenance", is_default=True),
+        Shortcut(shortcut_type=ShortcutType.EMERGENCY, enabled=False, code="emergency_1", name="Emergency", is_default=True),
     ]
 
 
@@ -35,9 +35,9 @@ def shortcuts_all_off():
 def shortcuts_feed_on():
     """Return shortcuts with feed active."""
     return [
-        Shortcut(shortcut_type=ShortcutType.FEED, active=True),
-        Shortcut(shortcut_type=ShortcutType.MAINTENANCE, active=False),
-        Shortcut(shortcut_type=ShortcutType.EMERGENCY, active=False),
+        Shortcut(shortcut_type=ShortcutType.FEED, enabled=True, code="feeding_1", name="Feed", is_default=True),
+        Shortcut(shortcut_type=ShortcutType.MAINTENANCE, enabled=False, code="maintenance_1", name="Maintenance", is_default=True),
+        Shortcut(shortcut_type=ShortcutType.EMERGENCY, enabled=False, code="emergency_1", name="Emergency", is_default=True),
     ]
 
 

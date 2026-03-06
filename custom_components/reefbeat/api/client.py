@@ -182,11 +182,12 @@ class ReefBeatApiClient:
         return AtoDashboard.from_api_response(data)
 
     async def get_light_dashboard(self, hwid: str) -> "LightDashboard":
-        """Get ReefLED device dashboard."""
+        """Get ReefLED device dashboard (manual + acclimation)."""
         from custom_components.reefbeat.api.models import LightDashboard
 
-        data = await self._request("GET", f"/device/{hwid}/command/dashboard")
-        return LightDashboard.from_api_response(data)
+        manual = await self._request("GET", f"/device/{hwid}/command/manual")
+        acclimation = await self._request("GET", f"/device/{hwid}/command/acclimation")
+        return LightDashboard.from_api_responses(manual=manual, acclimation=acclimation)
 
     async def get_reef_run_dashboard(self, hwid: str) -> "ReefRunDashboard":
         """Get ReefRun pump dashboard."""

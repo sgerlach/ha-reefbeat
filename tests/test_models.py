@@ -85,24 +85,23 @@ class TestAtoDashboard:
 
 
 class TestLightDashboard:
-    def test_from_api_response(self):
-        raw = {
-            "white_intensity": 80,
-            "blue_intensity": 60,
-            "moon_intensity": 5,
-            "color_temp": 14000,
-            "fan_speed": 45,
-            "temperature": 38.5,
-            "acclimation": 75,
-        }
-        light = LightDashboard.from_api_response(raw)
-        assert light.white_intensity == 80
-        assert light.blue_intensity == 60
-        assert light.moon_intensity == 5
-        assert light.color_temp == 14000
-        assert light.fan_speed == 45
-        assert light.device_temp == 38.5
-        assert light.acclimation_pct == 75
+    def test_from_api_responses(self):
+        manual = {"white": 21, "blue": 62, "moon": 0, "fan": 65, "temperature": 48.9}
+        acclimation = {"enabled": False, "current_intensity_factor": 100}
+        light = LightDashboard.from_api_responses(manual=manual, acclimation=acclimation)
+        assert light.white_intensity == 21
+        assert light.blue_intensity == 62
+        assert light.moon_intensity == 0
+        assert light.fan_speed == 65
+        assert light.device_temp == 48.9
+        assert light.acclimation_enabled is False
+        assert light.acclimation_pct == 100
+
+    def test_defaults(self):
+        light = LightDashboard.from_api_responses(manual={}, acclimation={})
+        assert light.white_intensity == 0
+        assert light.device_temp == 0.0
+        assert light.acclimation_enabled is False
 
 
 class TestReefRunDashboard:

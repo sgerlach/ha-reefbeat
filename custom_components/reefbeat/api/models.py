@@ -114,26 +114,26 @@ class AtoDashboard:
 
 @dataclass(frozen=True)
 class LightDashboard:
-    """ReefLED dashboard data."""
+    """ReefLED dashboard data (combined from manual + acclimation endpoints)."""
 
     white_intensity: int
     blue_intensity: int
     moon_intensity: int
-    color_temp: int
     fan_speed: int
     device_temp: float
+    acclimation_enabled: bool
     acclimation_pct: int
 
     @classmethod
-    def from_api_response(cls, data: dict) -> LightDashboard:
+    def from_api_responses(cls, manual: dict, acclimation: dict) -> LightDashboard:
         return cls(
-            white_intensity=data.get("white_intensity", 0),
-            blue_intensity=data.get("blue_intensity", 0),
-            moon_intensity=data.get("moon_intensity", 0),
-            color_temp=data.get("color_temp", 0),
-            fan_speed=data.get("fan_speed", 0),
-            device_temp=data.get("temperature", 0.0),
-            acclimation_pct=data.get("acclimation", 0),
+            white_intensity=manual.get("white", 0),
+            blue_intensity=manual.get("blue", 0),
+            moon_intensity=manual.get("moon", 0),
+            fan_speed=manual.get("fan", 0),
+            device_temp=manual.get("temperature", 0.0),
+            acclimation_enabled=acclimation.get("enabled", False),
+            acclimation_pct=acclimation.get("current_intensity_factor", 0),
         )
 
 

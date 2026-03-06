@@ -109,9 +109,9 @@ def light_dashboard():
         white_intensity=80,
         blue_intensity=60,
         moon_intensity=10,
-        color_temp=14000,
         fan_speed=50,
         device_temp=35.5,
+        acclimation_enabled=True,
         acclimation_pct=75,
     )
 
@@ -383,12 +383,11 @@ class TestLightSensors:
 
         await async_setup_entry(hass, entry, mock_add_entities)
 
-        assert len(added_entities) == 7
+        assert len(added_entities) == 6
         keys = {e._key for e in added_entities}
         assert "white_intensity" in keys
         assert "blue_intensity" in keys
         assert "moon_intensity" in keys
-        assert "color_temperature" in keys
         assert "fan_speed" in keys
         assert "device_temperature" in keys
         assert "acclimation_progress" in keys
@@ -805,8 +804,8 @@ class TestMultipleDeviceTypes:
 
         await async_setup_entry(hass, entry, mock_add_entities)
 
-        # 4 ATO + 7 light = 11
-        assert len(added_entities) == 11
+        # 4 ATO + 6 light = 10
+        assert len(added_entities) == 10
 
     async def test_no_devices(self, hass):
         """Test setup with no devices creates no entities."""

@@ -232,9 +232,9 @@ class TestStandardCoordinator:
                 white_intensity=80,
                 blue_intensity=60,
                 moon_intensity=0,
-                color_temp=14000,
                 fan_speed=50,
                 device_temp=35.0,
+                acclimation_enabled=True,
                 acclimation_pct=100,
             )
         )
@@ -351,9 +351,9 @@ class TestStandardCoordinator:
                 white_intensity=80,
                 blue_intensity=60,
                 moon_intensity=0,
-                color_temp=14000,
                 fan_speed=50,
                 device_temp=35.0,
+                acclimation_enabled=True,
                 acclimation_pct=100,
             )
         )

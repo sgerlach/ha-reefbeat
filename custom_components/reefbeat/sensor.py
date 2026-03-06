@@ -92,13 +92,6 @@ LIGHT_SENSORS: tuple[ReefBeatSensorEntityDescription, ...] = (
         value_fn=lambda dashboard: dashboard.moon_intensity,
     ),
     ReefBeatSensorEntityDescription(
-        key="color_temperature",
-        translation_key="color_temperature",
-        native_unit_of_measurement="K",
-        state_class=SensorStateClass.MEASUREMENT,
-        value_fn=lambda dashboard: dashboard.color_temp,
-    ),
-    ReefBeatSensorEntityDescription(
         key="fan_speed",
         translation_key="fan_speed",
         native_unit_of_measurement=PERCENTAGE,

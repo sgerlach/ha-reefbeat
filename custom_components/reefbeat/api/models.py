@@ -216,25 +216,25 @@ class DoseHeadInfo:
     """Individual dosing head."""
 
     head_number: int
-    supplement_name: str
-    daily_volume: float
-    total_volume: float
-    running: bool
-    container_low: bool
-    calibration_factor: float
-    next_dose_time: str
+    supplement: str
+    state: str
+    auto_dosed_today: int
+    daily_dose: float
+    remaining_days: int
+    stock_level: str
+    daily_doses: int
 
     @classmethod
-    def from_api_response(cls, data: dict) -> DoseHeadInfo:
+    def from_api_response(cls, head_number: int, data: dict) -> DoseHeadInfo:
         return cls(
-            head_number=data.get("head_number", 0),
-            supplement_name=data.get("supplement_name", ""),
-            daily_volume=data.get("daily_volume", 0.0),
-            total_volume=data.get("total_volume", 0.0),
-            running=data.get("running", False),
-            container_low=data.get("container_low", False),
-            calibration_factor=data.get("calibration_factor", 1.0),
-            next_dose_time=data.get("next_dose_time", ""),
+            head_number=head_number,
+            supplement=data.get("supplement", ""),
+            state=data.get("state", "unknown"),
+            auto_dosed_today=data.get("auto_dosed_today", 0),
+            daily_dose=data.get("daily_dose", 0.0),
+            remaining_days=data.get("remaining_days", 0),
+            stock_level=data.get("stock_level", "unknown"),
+            daily_doses=data.get("daily_doses", 0),
         )
 
 
@@ -242,14 +242,22 @@ class DoseHeadInfo:
 class ReefDoseDashboard:
     """ReefDose dashboard data."""
 
+    is_active: bool
+    battery_level: str
     heads: tuple[DoseHeadInfo, ...]
 
     @classmethod
     def from_api_response(cls, data: dict) -> ReefDoseDashboard:
+        heads_raw = data.get("heads", {})
         heads = tuple(
-            DoseHeadInfo.from_api_response(h) for h in data.get("heads", [])
+            DoseHeadInfo.from_api_response(int(num), head_data)
+            for num, head_data in sorted(heads_raw.items(), key=lambda x: int(x[0]))
         )
-        return cls(heads=heads)
+        return cls(
+            is_active=data.get("is_active", False),
+            battery_level=data.get("battery_level", "unknown"),
+            heads=heads,
+        )
 
 
 @dataclass(frozen=True)

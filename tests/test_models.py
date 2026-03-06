@@ -160,33 +160,39 @@ class TestReefMatConfig:
 class TestReefDoseDashboard:
     def test_from_api_response(self):
         raw = {
-            "heads": [
-                {
-                    "head_number": 1,
-                    "supplement_name": "Foundation A",
-                    "daily_volume": 15.5,
-                    "total_volume": 1200.0,
-                    "running": False,
-                    "container_low": False,
-                    "calibration_factor": 1.05,
-                    "next_dose_time": "2026-03-05T14:00:00Z",
+            "restore_settings": True,
+            "is_active": False,
+            "battery_level": "high",
+            "heads": {
+                "1": {
+                    "supplement": "Reef Fusion 1",
+                    "state": "on",
+                    "auto_dosed_today": 5,
+                    "daily_dose": 20.0,
+                    "remaining_days": 21,
+                    "stock_level": "high",
+                    "daily_doses": 8,
                 },
-                {
-                    "head_number": 2,
-                    "supplement_name": "Foundation B",
-                    "daily_volume": 12.0,
-                    "total_volume": 980.0,
-                    "running": True,
-                    "container_low": False,
-                    "calibration_factor": 1.02,
-                    "next_dose_time": "2026-03-05T14:30:00Z",
+                "2": {
+                    "supplement": "Reef Fusion 2",
+                    "state": "on",
+                    "auto_dosed_today": 3,
+                    "daily_dose": 15.0,
+                    "remaining_days": 28,
+                    "stock_level": "high",
+                    "daily_doses": 8,
                 },
-            ]
+            },
         }
         dose = ReefDoseDashboard.from_api_response(raw)
+        assert dose.is_active is False
+        assert dose.battery_level == "high"
         assert len(dose.heads) == 2
-        assert dose.heads[0].supplement_name == "Foundation A"
-        assert dose.heads[1].running is True
+        assert dose.heads[0].head_number == 1
+        assert dose.heads[0].supplement == "Reef Fusion 1"
+        assert dose.heads[0].state == "on"
+        assert dose.heads[0].daily_dose == 20.0
+        assert dose.heads[1].head_number == 2
 
 
 class TestShortcut:

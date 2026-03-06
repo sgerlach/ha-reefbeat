@@ -323,7 +323,7 @@ class TestStandardCoordinator:
     ):
         """Test that standard coordinator fetches dose dashboard."""
         mock_client.get_reef_dose_dashboard = AsyncMock(
-            return_value=ReefDoseDashboard(heads=())
+            return_value=ReefDoseDashboard(is_active=False, battery_level="unknown", heads=())
         )
 
         coordinator = ReefBeatStandardCoordinator(

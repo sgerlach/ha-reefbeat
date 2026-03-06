@@ -187,43 +187,41 @@ MAT_SENSORS: tuple[ReefBeatSensorEntityDescription, ...] = (
 # Per-head dose sensor description templates
 # ---------------------------------------------------------------------------
 
-_DOSE_SUPPLEMENT_NAME_TEMPLATE = ReefBeatSensorEntityDescription(
-    key="head_{num}_supplement_name",
-    translation_key="dose_supplement_name",
-    value_fn=lambda head: head.supplement_name,
+_DOSE_SUPPLEMENT_TEMPLATE = ReefBeatSensorEntityDescription(
+    key="head_{num}_supplement",
+    translation_key="dose_supplement",
+    value_fn=lambda head: head.supplement,
 )
 
-_DOSE_DAILY_VOLUME_TEMPLATE = ReefBeatSensorEntityDescription(
-    key="head_{num}_daily_dose_volume",
-    translation_key="dose_daily_volume",
+_DOSE_DAILY_DOSE_TEMPLATE = ReefBeatSensorEntityDescription(
+    key="head_{num}_daily_dose",
+    translation_key="dose_daily_dose",
     native_unit_of_measurement=UnitOfVolume.MILLILITERS,
     device_class=SensorDeviceClass.VOLUME,
-    state_class=SensorStateClass.TOTAL_INCREASING,
-    value_fn=lambda head: head.daily_volume,
-)
-
-_DOSE_TOTAL_VOLUME_TEMPLATE = ReefBeatSensorEntityDescription(
-    key="head_{num}_total_volume_dosed",
-    translation_key="dose_total_volume",
-    native_unit_of_measurement=UnitOfVolume.MILLILITERS,
-    device_class=SensorDeviceClass.VOLUME,
-    state_class=SensorStateClass.TOTAL_INCREASING,
-    value_fn=lambda head: head.total_volume,
-)
-
-_DOSE_CALIBRATION_TEMPLATE = ReefBeatSensorEntityDescription(
-    key="head_{num}_calibration_factor",
-    translation_key="dose_calibration_factor",
-    native_unit_of_measurement="mL/s",
     state_class=SensorStateClass.MEASUREMENT,
-    value_fn=lambda head: head.calibration_factor,
+    value_fn=lambda head: head.daily_dose,
 )
 
-_DOSE_NEXT_TIME_TEMPLATE = ReefBeatSensorEntityDescription(
-    key="head_{num}_next_dose_time",
-    translation_key="dose_next_time",
-    device_class=SensorDeviceClass.TIMESTAMP,
-    value_fn=lambda head: head.next_dose_time,
+_DOSE_REMAINING_DAYS_TEMPLATE = ReefBeatSensorEntityDescription(
+    key="head_{num}_remaining_days",
+    translation_key="dose_remaining_days",
+    native_unit_of_measurement="days",
+    state_class=SensorStateClass.MEASUREMENT,
+    value_fn=lambda head: head.remaining_days,
+)
+
+_DOSE_AUTO_DOSED_TODAY_TEMPLATE = ReefBeatSensorEntityDescription(
+    key="head_{num}_auto_dosed_today",
+    translation_key="dose_auto_dosed_today",
+    native_unit_of_measurement="doses",
+    state_class=SensorStateClass.TOTAL_INCREASING,
+    value_fn=lambda head: head.auto_dosed_today,
+)
+
+_DOSE_STOCK_LEVEL_TEMPLATE = ReefBeatSensorEntityDescription(
+    key="head_{num}_stock_level",
+    translation_key="dose_stock_level",
+    value_fn=lambda head: head.stock_level,
 )
 
 
@@ -256,38 +254,36 @@ def _make_dose_head_descriptions(
     """Create sensor descriptions for a single dose head."""
     return (
         ReefBeatSensorEntityDescription(
-            key=f"head_{head_number}_supplement_name",
-            translation_key="dose_supplement_name",
-            value_fn=_DOSE_SUPPLEMENT_NAME_TEMPLATE.value_fn,
+            key=f"head_{head_number}_supplement",
+            translation_key="dose_supplement",
+            value_fn=_DOSE_SUPPLEMENT_TEMPLATE.value_fn,
         ),
         ReefBeatSensorEntityDescription(
-            key=f"head_{head_number}_daily_dose_volume",
-            translation_key="dose_daily_volume",
+            key=f"head_{head_number}_daily_dose",
+            translation_key="dose_daily_dose",
             native_unit_of_measurement=UnitOfVolume.MILLILITERS,
             device_class=SensorDeviceClass.VOLUME,
-            state_class=SensorStateClass.TOTAL_INCREASING,
-            value_fn=_DOSE_DAILY_VOLUME_TEMPLATE.value_fn,
-        ),
-        ReefBeatSensorEntityDescription(
-            key=f"head_{head_number}_total_volume_dosed",
-            translation_key="dose_total_volume",
-            native_unit_of_measurement=UnitOfVolume.MILLILITERS,
-            device_class=SensorDeviceClass.VOLUME,
-            state_class=SensorStateClass.TOTAL_INCREASING,
-            value_fn=_DOSE_TOTAL_VOLUME_TEMPLATE.value_fn,
-        ),
-        ReefBeatSensorEntityDescription(
-            key=f"head_{head_number}_calibration_factor",
-            translation_key="dose_calibration_factor",
-            native_unit_of_measurement="mL/s",
             state_class=SensorStateClass.MEASUREMENT,
-            value_fn=_DOSE_CALIBRATION_TEMPLATE.value_fn,
+            value_fn=_DOSE_DAILY_DOSE_TEMPLATE.value_fn,
         ),
         ReefBeatSensorEntityDescription(
-            key=f"head_{head_number}_next_dose_time",
-            translation_key="dose_next_time",
-            device_class=SensorDeviceClass.TIMESTAMP,
-            value_fn=_DOSE_NEXT_TIME_TEMPLATE.value_fn,
+            key=f"head_{head_number}_remaining_days",
+            translation_key="dose_remaining_days",
+            native_unit_of_measurement="days",
+            state_class=SensorStateClass.MEASUREMENT,
+            value_fn=_DOSE_REMAINING_DAYS_TEMPLATE.value_fn,
+        ),
+        ReefBeatSensorEntityDescription(
+            key=f"head_{head_number}_auto_dosed_today",
+            translation_key="dose_auto_dosed_today",
+            native_unit_of_measurement="doses",
+            state_class=SensorStateClass.TOTAL_INCREASING,
+            value_fn=_DOSE_AUTO_DOSED_TODAY_TEMPLATE.value_fn,
+        ),
+        ReefBeatSensorEntityDescription(
+            key=f"head_{head_number}_stock_level",
+            translation_key="dose_stock_level",
+            value_fn=_DOSE_STOCK_LEVEL_TEMPLATE.value_fn,
         ),
     )
 

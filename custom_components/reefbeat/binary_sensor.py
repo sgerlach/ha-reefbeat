@@ -131,7 +131,7 @@ def _create_dose_binary_sensors(
             key=f"head_{num}_running",
             translation_key="dose_head_running",
             device_class=BinarySensorDeviceClass.RUNNING,
-            value_fn=lambda head_info: head_info.running,
+            value_fn=lambda head_info: head_info.state == "on",
         )
         entities.append(
             ReefBeatBinarySensor(
@@ -152,7 +152,7 @@ def _create_dose_binary_sensors(
             key=f"head_{num}_container_low",
             translation_key="dose_head_container_low",
             device_class=BinarySensorDeviceClass.PROBLEM,
-            value_fn=lambda head_info: head_info.container_low,
+            value_fn=lambda head_info: head_info.stock_level == "low",
         )
         entities.append(
             ReefBeatBinarySensor(

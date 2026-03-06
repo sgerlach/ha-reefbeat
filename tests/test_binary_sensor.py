@@ -105,28 +105,30 @@ def pump_dashboard():
 def dose_dashboard():
     """Return a dose dashboard with two heads."""
     return ReefDoseDashboard(
+        is_active=False,
+        battery_level="high",
         heads=(
             DoseHeadInfo(
                 head_number=1,
-                supplement_name="Alkalinity",
-                daily_volume=25.0,
-                total_volume=1500.0,
-                running=True,
-                container_low=False,
-                calibration_factor=1.2,
-                next_dose_time="2026-03-05T10:00:00Z",
+                supplement="Alkalinity",
+                state="on",
+                auto_dosed_today=5,
+                daily_dose=25.0,
+                remaining_days=21,
+                stock_level="high",
+                daily_doses=8,
             ),
             DoseHeadInfo(
                 head_number=2,
-                supplement_name="Calcium",
-                daily_volume=15.0,
-                total_volume=800.0,
-                running=False,
-                container_low=True,
-                calibration_factor=0.9,
-                next_dose_time="2026-03-05T11:00:00Z",
+                supplement="Calcium",
+                state="off",
+                auto_dosed_today=3,
+                daily_dose=15.0,
+                remaining_days=28,
+                stock_level="low",
+                daily_doses=8,
             ),
-        )
+        ),
     )
 
 

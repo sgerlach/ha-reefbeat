@@ -165,28 +165,30 @@ def mat_config():
 def dose_dashboard():
     """Return a dose dashboard with two heads."""
     return ReefDoseDashboard(
+        is_active=False,
+        battery_level="high",
         heads=(
             DoseHeadInfo(
                 head_number=1,
-                supplement_name="Alkalinity",
-                daily_volume=25.0,
-                total_volume=1500.0,
-                running=False,
-                container_low=False,
-                calibration_factor=1.2,
-                next_dose_time="2026-03-05T10:00:00Z",
+                supplement="Alkalinity",
+                state="on",
+                auto_dosed_today=5,
+                daily_dose=25.0,
+                remaining_days=21,
+                stock_level="high",
+                daily_doses=8,
             ),
             DoseHeadInfo(
                 head_number=2,
-                supplement_name="Calcium",
-                daily_volume=15.0,
-                total_volume=800.0,
-                running=False,
-                container_low=False,
-                calibration_factor=0.9,
-                next_dose_time="2026-03-05T11:00:00Z",
+                supplement="Calcium",
+                state="off",
+                auto_dosed_today=3,
+                daily_dose=15.0,
+                remaining_days=28,
+                stock_level="low",
+                daily_doses=8,
             ),
-        )
+        ),
     )
 
 
@@ -714,12 +716,12 @@ class TestDoseSensors:
         # 2 heads x 5 sensors each = 10
         assert len(added_entities) == 10
         keys = {e._key for e in added_entities}
-        assert "head_1_supplement_name" in keys
-        assert "head_1_daily_dose_volume" in keys
-        assert "head_1_total_volume_dosed" in keys
-        assert "head_1_calibration_factor" in keys
-        assert "head_1_next_dose_time" in keys
-        assert "head_2_supplement_name" in keys
+        assert "head_1_supplement" in keys
+        assert "head_1_daily_dose" in keys
+        assert "head_1_remaining_days" in keys
+        assert "head_1_auto_dosed_today" in keys
+        assert "head_1_stock_level" in keys
+        assert "head_2_supplement" in keys
 
     async def test_dose_head_values(self, hass, dose_device, dose_dashboard):
         """Test dose head sensor values match coordinator data."""
@@ -748,21 +750,20 @@ class TestDoseSensors:
         await async_setup_entry(hass, entry, mock_add_entities)
 
         name_sensor = next(
-            e for e in added_entities if e._key == "head_1_supplement_name"
+            e for e in added_entities if e._key == "head_1_supplement"
         )
         assert name_sensor.native_value == "Alkalinity"
 
         daily_sensor = next(
-            e for e in added_entities if e._key == "head_1_daily_dose_volume"
+            e for e in added_entities if e._key == "head_1_daily_dose"
         )
         assert daily_sensor.native_value == 25.0
         assert daily_sensor.device_class == SensorDeviceClass.VOLUME
 
-        next_dose = next(
-            e for e in added_entities if e._key == "head_1_next_dose_time"
+        remaining = next(
+            e for e in added_entities if e._key == "head_1_remaining_days"
         )
-        assert next_dose.native_value == "2026-03-05T10:00:00Z"
-        assert next_dose.device_class == SensorDeviceClass.TIMESTAMP
+        assert remaining.native_value == 21
 
 
 class TestMultipleDeviceTypes:

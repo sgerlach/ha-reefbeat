@@ -235,3 +235,10 @@ class ReefBeatApiClient:
         return await self._post_request(
             f"/aquarium/{aquarium_uid}/shortcut/{shortcut_code}/stop"
         )
+
+    async def trigger_manual_dose(self, hwid: str, head_number: int, volume: float) -> dict:
+        """Trigger a manual dose on a specific head."""
+        return await self._post_request(
+            f"/reef-dosing/{hwid}/head/{head_number}/manual",
+            data={"volume": volume},
+        )

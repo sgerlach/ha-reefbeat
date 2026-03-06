@@ -199,3 +199,22 @@ class TestStopShortcut:
         assert result["success"] is True
         call_args = mock_session.post.call_args
         assert "/aquarium/aq-001/shortcut/feeding_1/stop" in str(call_args)
+
+
+class TestTriggerManualDose:
+    async def test_posts_manual_dose(self, client, mock_session):
+        client._access_token = "token"
+        mock_response = AsyncMock()
+        mock_response.status = 200
+        mock_response.json = AsyncMock(return_value={
+            "success": True,
+            "message": "running manual dosing",
+            "is_given_immediately": True,
+        })
+        mock_session.post = AsyncMock(return_value=mock_response)
+
+        result = await client.trigger_manual_dose("dose-001", 1, 1.0)
+
+        assert result["success"] is True
+        call_args = mock_session.post.call_args
+        assert "/reef-dosing/dose-001/head/1/manual" in str(call_args)

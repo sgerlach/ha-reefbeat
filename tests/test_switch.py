@@ -141,77 +141,58 @@ class TestSwitchState:
 
 
 class TestSwitchTurnOnOff:
-    """Tests for turn_on and turn_off logging warnings."""
+    """Tests for turn_on and turn_off calling real API."""
 
-    async def test_turn_on_logs_warning(
-        self, hass, aquarium, shortcuts_all_off, caplog
+    async def test_turn_on_calls_start_shortcut(
+        self, hass, aquarium, shortcuts_all_off
     ):
-        """Test that async_turn_on logs a warning about unavailable write."""
         entry = _make_entry([aquarium], shortcuts_all_off)
+        coordinator = entry.runtime_data["critical_coordinator"]
+        coordinator._client = AsyncMock()
+        coordinator._client.start_shortcut = AsyncMock(return_value={"success": True})
 
         added = []
         await async_setup_entry(hass, entry, added.extend)
 
-        feed_switch = next(
-            e for e in added if e._shortcut_type == ShortcutType.FEED
-        )
+        feed_switch = next(e for e in added if e._shortcut_type == ShortcutType.FEED)
+        await feed_switch.async_turn_on()
 
+        coordinator._client.start_shortcut.assert_awaited_once_with("aq-001", "feeding_1")
+        coordinator.async_request_refresh.assert_awaited()
+
+    async def test_turn_off_calls_stop_shortcut(
+        self, hass, aquarium, shortcuts_feed_on
+    ):
+        entry = _make_entry([aquarium], shortcuts_feed_on)
+        coordinator = entry.runtime_data["critical_coordinator"]
+        coordinator._client = AsyncMock()
+        coordinator._client.stop_shortcut = AsyncMock(return_value={"success": True})
+
+        added = []
+        await async_setup_entry(hass, entry, added.extend)
+
+        feed_switch = next(e for e in added if e._shortcut_type == ShortcutType.FEED)
+        await feed_switch.async_turn_off()
+
+        coordinator._client.stop_shortcut.assert_awaited_once_with("aq-001", "feeding_1")
+        coordinator.async_request_refresh.assert_awaited()
+
+    async def test_turn_on_no_code_logs_warning(
+        self, hass, aquarium, caplog
+    ):
+        """When shortcut code not found, log warning and don't crash."""
+        entry = _make_entry([aquarium], [])
+        coordinator = entry.runtime_data["critical_coordinator"]
+        coordinator.data = {"ato": {}, "shortcuts": []}
+
+        added = []
+        await async_setup_entry(hass, entry, added.extend)
+
+        feed_switch = next(e for e in added if e._shortcut_type == ShortcutType.FEED)
         with caplog.at_level(logging.WARNING):
             await feed_switch.async_turn_on()
 
-        assert any("not yet available" in msg for msg in caplog.messages)
-
-    async def test_turn_off_logs_warning(
-        self, hass, aquarium, shortcuts_feed_on, caplog
-    ):
-        """Test that async_turn_off logs a warning about unavailable write."""
-        entry = _make_entry([aquarium], shortcuts_feed_on)
-
-        added = []
-        await async_setup_entry(hass, entry, added.extend)
-
-        feed_switch = next(
-            e for e in added if e._shortcut_type == ShortcutType.FEED
-        )
-
-        with caplog.at_level(logging.WARNING):
-            await feed_switch.async_turn_off()
-
-        assert any("not yet available" in msg for msg in caplog.messages)
-
-    async def test_turn_on_requests_refresh(
-        self, hass, aquarium, shortcuts_all_off
-    ):
-        """Test that async_turn_on calls coordinator refresh."""
-        entry = _make_entry([aquarium], shortcuts_all_off)
-        coordinator = entry.runtime_data["critical_coordinator"]
-
-        added = []
-        await async_setup_entry(hass, entry, added.extend)
-
-        feed_switch = next(
-            e for e in added if e._shortcut_type == ShortcutType.FEED
-        )
-        await feed_switch.async_turn_on()
-
-        coordinator.async_request_refresh.assert_awaited_once()
-
-    async def test_turn_off_requests_refresh(
-        self, hass, aquarium, shortcuts_feed_on
-    ):
-        """Test that async_turn_off calls coordinator refresh."""
-        entry = _make_entry([aquarium], shortcuts_feed_on)
-        coordinator = entry.runtime_data["critical_coordinator"]
-
-        added = []
-        await async_setup_entry(hass, entry, added.extend)
-
-        feed_switch = next(
-            e for e in added if e._shortcut_type == ShortcutType.FEED
-        )
-        await feed_switch.async_turn_off()
-
-        coordinator.async_request_refresh.assert_awaited_once()
+        assert any("No shortcut code" in msg for msg in caplog.messages)
 
 
 class TestDeviceInfo:

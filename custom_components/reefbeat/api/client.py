@@ -134,6 +134,32 @@ class ReefBeatApiClient:
                 f"API request failed: {err.status}"
             ) from err
 
+    async def _post_request(self, path: str, data: dict | None = None) -> Any:
+        """Make an authenticated POST request."""
+        if not self._access_token:
+            raise ReefBeatAuthError("Not authenticated")
+
+        try:
+            kwargs: dict[str, Any] = {
+                "headers": {"Authorization": f"Bearer {self._access_token}"},
+            }
+            if data is not None:
+                kwargs["json"] = data
+            response = await self._session.post(
+                f"{API_BASE_URL}{path}",
+                **kwargs,
+            )
+            if response.status == 401:
+                raise ReefBeatAuthError("Access token expired")
+            response.raise_for_status()
+            return await response.json()
+        except ClientResponseError as err:
+            if err.status == 401:
+                raise ReefBeatAuthError("Access token expired") from err
+            raise ReefBeatConnectionError(
+                f"API request failed: {err.status}"
+            ) from err
+
     async def get_aquariums(self) -> list["Aquarium"]:
         """Get all aquariums for the authenticated user."""
         from custom_components.reefbeat.api.models import Aquarium
@@ -196,3 +222,15 @@ class ReefBeatApiClient:
 
         data = await self._request("GET", f"/aquarium/{aquarium_uid}/shortcut")
         return [Shortcut.from_api_response(s) for s in data]
+
+    async def start_shortcut(self, aquarium_uid: str, shortcut_code: str) -> dict:
+        """Start an aquarium shortcut."""
+        return await self._post_request(
+            f"/aquarium/{aquarium_uid}/shortcut/{shortcut_code}/start"
+        )
+
+    async def stop_shortcut(self, aquarium_uid: str, shortcut_code: str) -> dict:
+        """Stop an aquarium shortcut."""
+        return await self._post_request(
+            f"/aquarium/{aquarium_uid}/shortcut/{shortcut_code}/stop"
+        )

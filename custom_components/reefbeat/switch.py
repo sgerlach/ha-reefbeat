@@ -66,20 +66,32 @@ class ReefBeatShortcutSwitch(CoordinatorEntity, SwitchEntity):
                 return shortcut.enabled
         return False
 
+    def _get_shortcut_code(self) -> str | None:
+        """Find the shortcut code from coordinator data."""
+        shortcuts: list[Shortcut] = self.coordinator.data.get("shortcuts", [])
+        for shortcut in shortcuts:
+            if shortcut.shortcut_type == self._shortcut_type:
+                return shortcut.code
+        return None
+
     async def async_turn_on(self, **kwargs: Any) -> None:
-        """Turn on the shortcut (not yet implemented)."""
-        _LOGGER.warning(
-            "Write endpoints for shortcut %s are not yet available",
-            self._shortcut_type.value,
-        )
+        """Start the shortcut via the API."""
+        code = self._get_shortcut_code()
+        if code is None:
+            _LOGGER.warning("No shortcut code found for %s", self._shortcut_type.value)
+            return
+        client = self.coordinator._client
+        await client.start_shortcut(self._aquarium.uid, code)
         await self.coordinator.async_request_refresh()
 
     async def async_turn_off(self, **kwargs: Any) -> None:
-        """Turn off the shortcut (not yet implemented)."""
-        _LOGGER.warning(
-            "Write endpoints for shortcut %s are not yet available",
-            self._shortcut_type.value,
-        )
+        """Stop the shortcut via the API."""
+        code = self._get_shortcut_code()
+        if code is None:
+            _LOGGER.warning("No shortcut code found for %s", self._shortcut_type.value)
+            return
+        client = self.coordinator._client
+        await client.stop_shortcut(self._aquarium.uid, code)
         await self.coordinator.async_request_refresh()
 
 

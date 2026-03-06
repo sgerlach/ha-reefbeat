@@ -169,3 +169,33 @@ class TestGetShortcuts:
         assert shortcuts[0].shortcut_type.value == "feed"
         assert shortcuts[0].code == "feeding_1"
         assert shortcuts[0].enabled is False
+
+
+class TestStartShortcut:
+    async def test_posts_start(self, client, mock_session):
+        client._access_token = "token"
+        mock_response = AsyncMock()
+        mock_response.status = 200
+        mock_response.json = AsyncMock(return_value={"success": True, "message": "feeding_1 successfully enabled"})
+        mock_session.post = AsyncMock(return_value=mock_response)
+
+        result = await client.start_shortcut("aq-001", "feeding_1")
+
+        assert result["success"] is True
+        call_args = mock_session.post.call_args
+        assert "/aquarium/aq-001/shortcut/feeding_1/start" in str(call_args)
+
+
+class TestStopShortcut:
+    async def test_posts_stop(self, client, mock_session):
+        client._access_token = "token"
+        mock_response = AsyncMock()
+        mock_response.status = 200
+        mock_response.json = AsyncMock(return_value={"success": True, "message": "feeding_1 successfully disabled"})
+        mock_session.post = AsyncMock(return_value=mock_response)
+
+        result = await client.stop_shortcut("aq-001", "feeding_1")
+
+        assert result["success"] is True
+        call_args = mock_session.post.call_args
+        assert "/aquarium/aq-001/shortcut/feeding_1/stop" in str(call_args)
